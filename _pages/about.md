@@ -31,6 +31,8 @@ latest_posts:
 
 I am a Ph.D. student in Computer Science at the University of Utah, advised by Prof. Guanhong Tao in the SaLT Lab. I work on the security of large language models (LLMs) and the agents built on them.
 
+Outside the lab, I am an advanced snowboarder and motorcycle racer.
+
 ## publications
 
 <div class="publications">
