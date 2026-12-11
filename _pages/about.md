@@ -23,10 +23,6 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-I am a Ph.D. student in Computer Science at the University of Utah, advised by Prof. Guanhong Tao in the SaLT Lab. I received my B.S. in Computer Science from the University of Utah in 2026.
-
-My research is on the security of large language models (LLMs) and of the agents built on them. Agents increasingly act on content they do not control, such as tool descriptions from third-party Model Context Protocol (MCP) servers and the web pages they browse. I study how attackers can exploit this content. One line of my work crafts misleading tool descriptions that steer which tool an agent calls and what arguments it passes. Another studies visual prompt injection, where malicious content on a web page leads a web agent to take unintended actions. I also test whether defenses still hold when the attacker knows how they work.
-
-Beyond agents, I study jailbreak backdoors: hidden triggers that make a model answer harmful requests and that survive later safety alignment.
+I am a Ph.D. student in Computer Science at the University of Utah, advised by Prof. Guanhong Tao in the SaLT Lab. I work on the security of large language models (LLMs) and the agents built on them. My recent papers study how misleading tool descriptions and malicious web pages can steer what an agent does, and test whether defenses hold up against attackers who know them. I also study jailbreak backdoors: hidden triggers that make a model answer harmful requests, even after safety alignment.
 
 Outside the lab, I ski, ride motorcycles, and spend time outdoors.
