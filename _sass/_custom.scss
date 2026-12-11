@@ -238,6 +238,46 @@ article a:not(.btn):not(h2 a):hover {
     0 14px 32px -12px var(--rg-shadow) !important;
   background: var(--rg-ring);
 }
+/* location, university and profile links under the photo (profile.more_info in about.md) */
+.profile .more-info {
+  font-family: var(--rg-font);
+  margin-top: 1.1rem;
+  text-align: center;
+}
+.profile .more-info ul {
+  display: inline-block;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.profile .more-info li {
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--global-text-color-light);
+  white-space: nowrap;
+}
+.profile .more-info li i {
+  width: 1.15rem;
+  margin-right: 0.55rem;
+  text-align: center;
+  color: var(--global-text-color-light);
+}
+/* GitHub and Google Scholar marks are inline SVGs (Simple Icons, CC0) instead of two icon fonts */
+.profile .more-info li svg.pi {
+  width: 1.15rem;
+  height: 0.95em;
+  margin-right: 0.55rem;
+  vertical-align: -0.12em;
+  fill: var(--global-text-color-light);
+}
+.profile .more-info a {
+  color: var(--global-theme-color);
+}
+.profile .more-info a:hover {
+  color: var(--global-hover-color);
+  text-decoration: none;
+}
 
 /* ---------- body copy and headings ---------- */
 article {
@@ -247,7 +287,10 @@ article p {
   color: var(--global-text-color);
   max-width: 40rem;
 }
-.post article > h2 {
+/* section headings: on the about page they sit inside the intro block (.clearfix) */
+.post article > h2,
+.post article .clearfix > h2 {
+  clear: both;
   font-size: 1.3rem;
   font-weight: 600;
   letter-spacing: -0.005em;
@@ -256,7 +299,8 @@ article p {
   padding-bottom: 0.6rem;
   position: relative;
 }
-.post article > h2::after {
+.post article > h2::after,
+.post article .clearfix > h2::after {
   content: "";
   position: absolute;
   left: 0;
@@ -410,9 +454,20 @@ footer.sticky-bottom a:hover {
   .profile,
   .profile.float-right {
     float: none !important;
+    width: 100%;
+    max-width: none;
+    margin: calc(var(--rg-h) * -0.62) 0 1.4rem;
+  }
+  .profile figure {
     width: 150px;
-    max-width: 150px;
-    margin: calc(var(--rg-h) * -0.62) auto 1.4rem;
+    margin: 0 auto;
+  }
+  /* the four profile details wrap into one or two centred rows */
+  .profile .more-info ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1.2rem;
   }
   .publications ol.bibliography li .row > div {
     padding-left: 0.9rem;
