@@ -19,6 +19,9 @@ html[data-theme="dark"] {
 
   img {
     border-radius: 8px;
+    // Reserve the photo's space before it loads so the page does not jump; photos are shown cropped to 4:5.
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
   }
 }
 
