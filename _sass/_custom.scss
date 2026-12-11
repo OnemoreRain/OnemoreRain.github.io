@@ -20,6 +20,7 @@
   --global-footer-link-color: #2c5886;
 
   --rg-accent: #e8a27a; /* soft warm accent (decorative only) */
+  --rg-link-line: rgba(44, 88, 134, 0.35); /* thin underline of links in running text */
   --rg-sky-top: #fbfaf8;
   --rg-sky-mid: #e7edf5;
   --rg-sky-low: #f6dccb;
@@ -50,6 +51,7 @@ html[data-theme="dark"] {
   --global-footer-link-color: #8db3e6;
 
   --rg-accent: #f2b88f;
+  --rg-link-line: rgba(141, 179, 230, 0.4);
   --rg-sky-top: #0f1522;
   --rg-sky-mid: #172238;
   --rg-sky-low: #574462;
@@ -85,11 +87,12 @@ h4 {
   font-family: var(--rg-font);
   color: var(--global-text-color);
 }
+/* links in running text: a thin underline in the link colour (colour alone is not enough to spot a link) */
 article a:not(.btn):not(h2 a) {
   text-decoration: underline;
-  text-decoration-color: var(--rg-accent);
+  text-decoration-color: var(--rg-link-line);
   text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
 }
 article a:not(.btn):not(h2 a):hover {
   color: var(--global-hover-color);
@@ -271,12 +274,15 @@ article a:not(.btn):not(h2 a):hover {
   vertical-align: -0.12em;
   fill: var(--global-text-color-light);
 }
+/* the list items are clearly links already (icon + blue text): no underline until hovered */
 .profile .more-info a {
   color: var(--global-theme-color);
+  text-decoration: none;
 }
 .profile .more-info a:hover {
   color: var(--global-hover-color);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 /* ---------- body copy and headings ---------- */
