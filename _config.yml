@@ -8,7 +8,7 @@ middle_name:
 last_name: Sun
 contact_note:
 description: >- # ">-" joins the lines and drops the final newline (a trailing newline breaks the Schema.org JSON)
-  XinYu Sun, Ph.D. student in Computer Science at the University of Utah.
+  XinYu Sun, Ph.D. student in Computer Science at the University of Utah, working on the security of large language models and LLM agents.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.

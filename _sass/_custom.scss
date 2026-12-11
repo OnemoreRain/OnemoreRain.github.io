@@ -13,6 +13,11 @@ html[data-theme="dark"] {
   --global-hover-color: #63b3ed;
 }
 
+// Light text on a dark background looks thinner, so dark mode uses the regular weight instead of light.
+html[data-theme="dark"] body {
+  font-weight: 400;
+}
+
 // Profile photo: smaller, with rounded corners, and centered on phones.
 .profile {
   max-width: 170px;
@@ -25,6 +30,71 @@ html[data-theme="dark"] {
   }
 }
 
+// Subtitle under the name: slightly larger and heavier than the body text, with room before the intro.
+.post-header .desc {
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin-bottom: 1.5rem;
+  text-wrap: balance; // avoid a one-word last line on phones
+}
+
+// About page: "selected publications" sits closer to its list than to the intro above it.
+.post article > h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+// Publication list: stronger titles, the owner's name in medium weight instead of underlined,
+// more space between entries, readable link buttons, and a left-aligned year heading.
+.publications ol.bibliography li {
+  margin-bottom: 1.5rem;
+
+  .title {
+    font-weight: 500;
+  }
+
+  .author > em {
+    border-bottom: none;
+    font-weight: 500;
+  }
+
+  .links a.btn {
+    color: var(--global-theme-color);
+    border-color: var(--global-text-color-light);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.9rem;
+  }
+}
+
+.publications h2.bibliography {
+  color: var(--global-text-color-light);
+  text-align: left;
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.5rem;
+}
+
+// Contact icons: left-aligned with the rest of the page and about heading size, not a large centered icon.
+.social {
+  text-align: left;
+  margin-top: 1.5rem;
+
+  .contact-icons {
+    font-size: 1.6rem;
+
+    a {
+      margin-right: 1rem;
+    }
+  }
+}
+
+// Footer: keep link names such as "al-folio" from breaking at the hyphen.
+footer a {
+  white-space: nowrap;
+}
+
 @media (max-width: 575.98px) {
   .profile.float-right,
   .profile.float-left {
@@ -32,30 +102,10 @@ html[data-theme="dark"] {
     max-width: 140px;
     margin: 0 auto 1.5rem;
   }
-}
 
-// Publication list: stronger titles, the owner's name in medium weight instead of underlined,
-// quieter link buttons, and a year heading that is readable.
-.publications ol.bibliography li .title {
-  font-weight: 500;
-}
-
-.publications ol.bibliography li .author > em {
-  border-bottom: none;
-  font-weight: 500;
-}
-
-.publications ol.bibliography li .links a.btn {
-  color: var(--global-theme-color);
-  border-color: var(--global-divider-color);
-  border-radius: 4px;
-}
-
-.publications h2.bibliography {
-  color: var(--global-text-color-light);
-}
-
-// Contact icons: the template's 4rem size looks oversized with a single icon.
-.social .contact-icons {
-  font-size: 2.5rem;
+  // Slightly wider side margins on phones.
+  .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
 }
