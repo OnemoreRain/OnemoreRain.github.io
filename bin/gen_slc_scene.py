@@ -45,27 +45,73 @@ def fill_path(points, w):
     return d
 
 
-def snow_paths(points, seed, snow_line, max_depth):
-    """Snowcaps: wherever the ridge is above snow_line, cover it down to a ragged lower edge."""
+def tiled(polys, closed=True):
+    """Path data for polygons/polylines, drawn at -TILE_W, 0 and +TILE_W so shapes that cross
+    the tile edge still join up when the tile repeats."""
+    out = []
+    for pts in polys:
+        xs = [x for x, _ in pts]
+        offs = [0] + ([TILE_W] if min(xs) < 0 else []) + ([-TILE_W] if max(xs) > TILE_W else [])  # copies only where needed
+        for off in offs:
+            d = "M" + " L".join("%.1f,%.1f" % (x + off, y) for x, y in pts)
+            out.append(d + (" Z" if closed else ""))
+    return " ".join(out)
+
+
+def snow_fields(points, seed, snow_line, max_depth, tongues):
+    """Snow on the upper slopes: down to a ragged snowline that follows the ridge, with tongues
+    of snow running down gullies below it."""
     r = random.Random(seed)
-    caps, cur = [], []
-    for x, y in points:
-        bottom = min(y + max_depth, snow_line + r.uniform(-7, 9))
-        if bottom > y + 1.5:
+    n = len(points)
+    edge = ridge(seed=seed + 7, base=0, amp=11, rough=0.76, iters=8)
+    tongue = [0.0] * n
+    for _ in range(tongues):
+        c, half, depth = r.randrange(n), r.randint(1, 3), r.uniform(8, 22)
+        for k in range(-half, half + 1):
+            j = (c + k) % n
+            tongue[j] = max(tongue[j], depth * (1 - abs(k) / (half + 1)) ** 1.5)
+    fields, cur = [], []
+    for i, (x, y) in enumerate(points):
+        bottom = min(y + max_depth, snow_line + edge[int(i / (n - 1) * (len(edge) - 1))]) + tongue[i]
+        if bottom > y + 1.0:
             cur.append((x, y, bottom))
         elif cur:
-            caps.append(cur)
+            fields.append(cur)
             cur = []
     if cur:
-        caps.append(cur)
-    out = []
-    for cap in caps:
-        if len(cap) < 3:
-            continue
-        top = " L".join("%.1f,%.1f" % (x, y) for x, y, _ in cap)
-        bot = " L".join("%.1f,%.1f" % (x, b) for x, _, b in reversed(cap))
-        out.append("M%s L%s Z" % (top, bot))
-    return " ".join(out)
+        fields.append(cur)
+    return [[(x, y) for x, y, _ in f] + [(x, b) for x, _, b in reversed(f)] for f in fields if len(f) > 2]
+
+
+def shading(points, peaks, seed):
+    """Light comes from the right (the sun), so each summit's left face is in shadow.
+    Returns the shadow faces (flank from the col up to the summit, closed by the summit's ridge
+    running down to the right and by the gully below the col running down to the left) and the
+    rock ribs along the upper part of each summit ridge."""
+    r = random.Random(seed)
+    n = len(points)
+
+    def pt(i):  # indices may run below 0 (wrapping to the previous tile)
+        x, y = points[i % (n - 1)]
+        return (x - TILE_W if i < 0 else x, y)
+
+    tops = []
+    for px, *_ in sorted(peaks):
+        c = int(round(px / TILE_W * (n - 1)))
+        tops.append(min(range(max(0, c - 10), min(n - 1, c + 10) + 1), key=lambda i: points[i][1]))
+    faces, ribs = [], []
+    for k, s in enumerate(tops):
+        prev = tops[k - 1] if k else tops[-1] - (n - 1)
+        v = max(range(prev + 1, s), key=lambda i: pt(i)[1]) if prev + 1 < s else s - 1
+        sx, sy = pt(s)
+        vx, vy = pt(v)
+        drift = r.uniform(0.32, 0.5) * (H - sy)
+        spur = [(sx + drift * t ** 0.85 + r.uniform(-3, 3) * (1 - t), sy + (H - sy) * t) for t in (j / 8 for j in range(1, 9))]
+        g = -r.uniform(0.16, 0.3) * (H - vy)
+        gully = [(vx + g * t + r.uniform(-3, 3) * t, vy + (H - vy) * t) for t in (j / 6 for j in range(6, 0, -1))]
+        faces.append(gully + [pt(i) for i in range(v, s + 1)] + spur)
+        ribs.append([(sx, sy)] + spur[: r.randint(3, 4)])
+    return faces, ribs
 
 
 def peaks_range(peaks, base, floor, n=321, seed=0, jag=15.0):
@@ -96,13 +142,16 @@ def peaks_range(peaks, base, floor, n=321, seed=0, jag=15.0):
 
 # ---- mountains and foothills (seamless tiles) ----
 # Wasatch-like front: a few dominant summits (only the tall ones hold snow) over a lower ridge
-FAR = peaks_range([(70, 104, 150, 210, 1.15), (250, 82, 120, 90, 1.3), (430, 72, 110, 140, 1.2),
-                   (600, 126, 190, 150, 1.1), (735, 96, 80, 120, 1.35), (930, 88, 150, 110, 1.2),
-                   (1090, 136, 170, 220, 1.08), (1290, 80, 110, 130, 1.3), (1450, 112, 160, 140, 1.15)],
-                  base=172, floor=44, seed=27)
+FAR_PEAKS = [(70, 104, 150, 210, 1.15), (250, 82, 120, 90, 1.3), (430, 72, 110, 140, 1.2),
+             (600, 126, 190, 150, 1.1), (735, 96, 80, 120, 1.35), (930, 88, 150, 110, 1.2),
+             (1090, 136, 170, 220, 1.08), (1290, 80, 110, 130, 1.3), (1450, 112, 160, 140, 1.15)]
+FAR = peaks_range(FAR_PEAKS, base=172, floor=44, seed=27)
 MID = xy(ridge(seed=5, base=176, amp=22, rough=0.55, iters=6, smooth=2), TILE_W)
 FAR_D = fill_path(FAR, TILE_W)
-SNOW_D = snow_paths(FAR, seed=3, snow_line=95, max_depth=34)
+SNOW_D = tiled(snow_fields(FAR, seed=3, snow_line=100, max_depth=42, tongues=18))
+_faces, _ribs = shading(FAR, FAR_PEAKS, seed=4)
+SHADE_D = tiled(_faces)
+RIBS_D = tiled(_ribs, closed=False)
 MID_D = fill_path(MID, TILE_W)
 
 
@@ -178,11 +227,23 @@ def grad(top, bottom, start=0.15):
             "<stop offset='%s' stop-color='%s'/><stop offset='1' stop-color='%s'/></linearGradient></defs>") % (start, top, bottom)
 
 
-def far_svg(rock_top, rock_bottom, snow, snow_shade):
+RIDGE_LINE = "M" + " L".join("%.1f,%.1f" % p for p in FAR)
+
+
+def far_svg(rock_top, rock_bottom, snow, snow_shadow, rib, rib_op, edge, edge_op):
+    """Flat rock; snow in two tones (white on the sunlit right faces, pale blue on the shaded left
+    faces, the shading clipped to the snow so the rock stays clean); a thin ridge line in the snow."""
+    # the snow outline is stored once (#n) and reused for the clip, the thin rim under it, and the snow itself
     return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d'>%s"
-            "<path fill='url(#g)' d='%s'/><path fill='%s' d='%s'/>"
-            "<path fill='%s' d='%s' opacity='.55' transform='translate(0 3)'/></svg>") % (
-        TILE_W, H, grad(rock_top, rock_bottom), FAR_D, snow, SNOW_D, snow_shade, SNOW_D)
+            "<defs><path id='n' d='%s'/><clipPath id='s'><use href='#n'/></clipPath></defs>"
+            "<path fill='url(#g)' d='%s'/>"
+            "<use href='#n' fill='%s' transform='translate(0 2.5)'/><use href='#n' fill='%s'/>"
+            "<g clip-path='url(#s)'><path fill='%s' d='%s'/>"
+            "<path fill='none' stroke='%s' stroke-opacity='%s' stroke-width='1' stroke-linecap='round' stroke-linejoin='round' d='%s'/></g>"
+            "<path fill='none' stroke='%s' stroke-opacity='%s' stroke-width='1' stroke-linejoin='round' d='%s'/>"
+            "</svg>") % (
+        TILE_W, H, grad(rock_top, rock_bottom), SNOW_D, FAR_D, snow_shadow, snow, snow_shadow, SHADE_D, rib, rib_op, RIBS_D,
+        edge, edge_op, RIDGE_LINE)
 
 
 def mid_svg(top, bottom):
@@ -200,17 +261,18 @@ def city_svg(top, bottom, window_color=None):
 
 
 PAL = {
-    # far rock (top, bottom), snow, snow shadow; foothills (top, bottom); city (top, bottom = page background)
-    "light": dict(far=("#a9b8cc", "#c9d4e2"), snow="#fbfcfe", shade="#dfe6ef", mid=("#8ea3bd", "#fbfaf8"),
-                  city=("#4f6687", "#fbfaf8"), win=None),
-    "dark": dict(far=("#3a4870", "#28345a"), snow="#c9d3e8", shade="#8e9cbc", mid=("#283763", "#0f1522"),
-                 city=("#121b33", "#0f1522"), win="#f2c98f"),
+    # far rock (top, bottom), snow, snow in shadow, rock ribs (colour, opacity), ridge outline (colour, opacity);
+    # foothills (top, bottom); city (top, bottom = page background)
+    "light": dict(far=("#9aabc3", "#c2cede"), snow="#fdfeff", snow_shadow="#c9d6e7", rib=("#6b7f9e", 0.45), edge=("#7f93b1", 0.55),
+                  mid=("#8ea3bd", "#fbfaf8"), city=("#4f6687", "#fbfaf8"), win=None),
+    "dark": dict(far=("#3a4870", "#28345a"), snow="#cdd6ea", snow_shadow="#8d9bbd", rib=("#2a3660", 0.55), edge=("#5a6a96", 0.5),
+                 mid=("#283763", "#0f1522"), city=("#121b33", "#0f1522"), win="#f2c98f"),
 }
 
 if __name__ == "__main__":
     lines = []
     for mode, p in PAL.items():
-        lines.append("  --slc-%s-far: %s;" % (mode, q(far_svg(p["far"][0], p["far"][1], p["snow"], p["shade"]))))
+        lines.append("  --slc-%s-far: %s;" % (mode, q(far_svg(p["far"][0], p["far"][1], p["snow"], p["snow_shadow"], p["rib"][0], p["rib"][1], p["edge"][0], p["edge"][1]))))
         lines.append("  --slc-%s-mid: %s;" % (mode, q(mid_svg(*p["mid"]))))
         lines.append("  --slc-%s-city: %s;" % (mode, q(city_svg(p["city"][0], p["city"][1], p["win"]))))
     with open("_sass/_scene.scss", "w") as f:
