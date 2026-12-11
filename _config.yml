@@ -94,8 +94,8 @@ al_folio:
 # -----------------------------------------------------------------------------
 
 navbar_fixed: true
-footer_fixed: true
-search_enabled: true
+footer_fixed: false
+search_enabled: false
 socials_in_search: true
 posts_in_search: true
 bib_search: false
@@ -250,7 +250,13 @@ exclude:
   - _projects/?_project.md
   - _teachings/data-science-fundamentals.md
   - _teachings/introduction-to-machine-learning.md
-  - assets/jupyter/blog.ipynb
+  # template files still used by README/docs/build, but not part of the website
+  - assets/img/star-history-*.svg
+  - assets/img/template_error.png
+  - assets/json/resume.json
+  - assets/rendercv/
+  - requirements.txt
+  - test/
   - purgecss.config.js
   - README.md
   - readme_preview/
@@ -430,7 +436,7 @@ max_author_limit: # leave blank to always show all authors
 more_authors_animation_delay: 10 # more authors are revealed on click using animation; smaller delay means faster animation
 
 # Enables publication thumbnails. If disabled, none of the publications will display thumbnails, even if specified in the bib entry.
-enable_publication_thumbnails: true
+enable_publication_thumbnails: false
 
 # -----------------------------------------------------------------------------
 # Jekyll Link Attributes

@@ -1,0 +1,58 @@
+/*******************************************************************************
+ * Site-specific style tweaks, loaded last by assets/css/main.scss
+ ******************************************************************************/
+
+// Accent color: a calm blue instead of the template's purple (light) and cyan (dark).
+:root {
+  --global-theme-color: #2b6cb0;
+  --global-hover-color: #2b6cb0;
+}
+
+html[data-theme="dark"] {
+  --global-theme-color: #63b3ed;
+  --global-hover-color: #63b3ed;
+}
+
+// Profile photo: smaller, with rounded corners, and centered on phones.
+.profile {
+  max-width: 170px;
+
+  img {
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .profile.float-right,
+  .profile.float-left {
+    float: none !important;
+    max-width: 140px;
+    margin: 0 auto 1.5rem;
+  }
+}
+
+// Publication list: stronger titles, the owner's name in medium weight instead of underlined,
+// quieter link buttons, and a year heading that is readable.
+.publications ol.bibliography li .title {
+  font-weight: 500;
+}
+
+.publications ol.bibliography li .author > em {
+  border-bottom: none;
+  font-weight: 500;
+}
+
+.publications ol.bibliography li .links a.btn {
+  color: var(--global-theme-color);
+  border-color: var(--global-divider-color);
+  border-radius: 4px;
+}
+
+.publications h2.bibliography {
+  color: var(--global-text-color-light);
+}
+
+// Contact icons: the template's 4rem size looks oversized with a single icon.
+.social .contact-icons {
+  font-size: 2.5rem;
+}
