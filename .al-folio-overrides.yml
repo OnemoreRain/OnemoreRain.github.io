@@ -8,3 +8,10 @@ overrides:
     upstream_sha256: 437c6c911c596391413e435dc0ea7095e682e85c572c1fd3fff69f9597455b3e
     local_sha256: 3f368ed986d19b1a3252556c0b15940c2114674618eee117cfa385abee61e2d8
     acknowledged_at: "2026-12-11"
+  assets/js/theme.js:
+    owner: al_folio_core
+    gem_version: 1.0.15
+    upstream_path: assets/js/theme.js
+    upstream_sha256: a1a07af6a468a10fc06ff3cf71d30b1b38ae8dc81674e8448c978080bbb78b81
+    local_sha256: 15b40b6826d089813694bdb7d7517adb560045b3d1bc9d43e9d10730444f8ff9
+    acknowledged_at: "2026-12-11"

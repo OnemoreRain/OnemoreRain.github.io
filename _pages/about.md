@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Ph.D. student in Computer Science, University of Utah
+subtitle: PhD student, Kahlert School of Computing, University of Utah
 
 profile:
   align: right
