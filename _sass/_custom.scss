@@ -1,111 +1,420 @@
 /*******************************************************************************
- * Site-specific style tweaks, loaded last by assets/css/main.scss
+ * Site style: "Salt Lake ridgeline". Loaded last by assets/css/main.scss.
+ * A dawn sky over the snow-capped Wasatch, the foothills and downtown Salt Lake City
+ * (with the Capitol dome); at night the sun becomes the moon and city windows light up.
+ * The scene images are generated SVGs in _sass/_scene.scss (bin/gen_slc_scene.py).
  ******************************************************************************/
+@use "scene";
 
-// Accent color: a calm blue instead of the template's purple (light) and cyan (dark).
+/* ---------- tokens ---------- */
 :root {
-  --global-theme-color: #2b6cb0;
-  --global-hover-color: #2b6cb0;
+  --global-bg-color: #fbfaf8;
+  --global-text-color: #1e2a3a;
+  --global-text-color-light: #50617a;
+  --global-theme-color: #2c5886; /* links: slate blue */
+  --global-hover-color: #a4471c; /* hover: dawn ember */
+  --global-divider-color: rgba(30, 42, 58, 0.14);
+  --global-card-bg-color: #ffffff;
+  --global-footer-bg-color: transparent;
+  --global-footer-text-color: #50617a;
+  --global-footer-link-color: #2c5886;
+
+  --rg-accent: #e8a27a; /* soft warm accent (decorative only) */
+  --rg-sky-top: #fbfaf8;
+  --rg-sky-mid: #e7edf5;
+  --rg-sky-low: #f6dccb;
+  --rg-sun: #f3b995;
+  --rg-sun-glow: rgba(243, 185, 149, 0.35);
+  --rg-nav: rgba(251, 250, 248, 0.82);
+  --rg-ring: #fbfaf8;
+  --rg-shadow: rgba(30, 42, 58, 0.18);
+  --rg-font: "Figtree", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --rg-far: var(--slc-light-far);
+  --rg-mid: var(--slc-light-mid);
+  --rg-city: var(--slc-light-city);
+  --rg-h: 96px; /* scene height (slim on inner pages) */
+  --rg-sun-r: 15px;
 }
 
 html[data-theme="dark"] {
-  --global-theme-color: #63b3ed;
-  --global-hover-color: #63b3ed;
+  --global-bg-color: #0f1522;
+  --global-text-color: #e4eaf3;
+  --global-text-color-light: #9db0ca;
+  --global-theme-color: #8db3e6;
+  --global-hover-color: #f2b88f;
+  --global-divider-color: rgba(228, 234, 243, 0.16);
+  --global-card-bg-color: #151d2e;
+  --global-footer-bg-color: transparent;
+  --global-footer-text-color: #9db0ca;
+  --global-footer-link-color: #8db3e6;
+
+  --rg-accent: #f2b88f;
+  --rg-sky-top: #0f1522;
+  --rg-sky-mid: #172238;
+  --rg-sky-low: #574462;
+  --rg-sun: #ece6d8; /* the moon */
+  --rg-sun-glow: rgba(236, 230, 216, 0.16);
+  --rg-nav: rgba(15, 21, 34, 0.8);
+  --rg-ring: #0f1522;
+  --rg-shadow: rgba(0, 0, 0, 0.5);
+
+  --rg-far: var(--slc-dark-far);
+  --rg-mid: var(--slc-dark-mid);
+  --rg-city: var(--slc-dark-city);
 }
 
-// Light text on a dark background looks thinner, so dark mode uses the regular weight instead of light.
-html[data-theme="dark"] body {
+/* ---------- base ---------- */
+html {
+  overflow-x: hidden;
+}
+body {
+  font-family: var(--rg-font);
+  font-size: 1.04rem;
+  line-height: 1.7;
+  letter-spacing: 0.002em;
+  overflow-x: hidden;
+}
+.container {
+  max-width: 880px;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--rg-font);
+  color: var(--global-text-color);
+}
+article a:not(.btn):not(h2 a) {
+  text-decoration: underline;
+  text-decoration-color: var(--rg-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+article a:not(.btn):not(h2 a):hover {
+  color: var(--global-hover-color);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- navigation ---------- */
+.navbar {
+  background-color: var(--rg-nav);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 1;
+  border-bottom: 1px solid transparent;
+}
+.navbar.navbar-light .navbar-nav .nav-item .nav-link {
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--global-text-color);
+  padding-bottom: 0.3rem;
+  margin: 0 0.15rem;
+  border-bottom: 2px solid transparent;
+}
+.navbar.navbar-light .navbar-nav .nav-item.active > .nav-link {
+  font-weight: 600;
+  color: var(--global-theme-color);
+  border-bottom-color: var(--rg-accent);
+}
+.navbar.navbar-light .navbar-nav .nav-item .nav-link:hover,
+#light-toggle:hover {
+  color: var(--global-hover-color);
+}
+.navbar.navbar-light .navbar-brand {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.navbar.navbar-light .navbar-brand .font-weight-bold {
+  font-weight: 600 !important;
+}
+#light-toggle {
+  color: var(--global-text-color);
+}
+.navbar-toggler .icon-bar {
+  background-color: var(--global-text-color);
+}
+
+/* ---------- the scene under the header: sky, snowy peaks, foothills, city ---------- */
+.post-header {
+  position: relative;
+  padding-top: 1.6rem;
+  padding-bottom: calc(var(--rg-h) + 0.6rem);
+  margin-bottom: 0;
+}
+.post-header:has(.desc) {
+  --rg-h: 210px;
+  --rg-sun-r: 24px;
+}
+.post-header::before,
+.post-header::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  pointer-events: none;
+}
+/* sky: page colour at the top (the nav bar melts in), warming toward the horizon */
+.post-header::before {
+  z-index: -2;
+  top: -240px;
+  bottom: 0;
+  background:
+    radial-gradient(
+      circle at 80% calc(100% - var(--rg-h) * 0.8),
+      var(--rg-sun) 0 var(--rg-sun-r),
+      var(--rg-sun-glow) calc(var(--rg-sun-r) + 1px),
+      transparent calc(var(--rg-sun-r) * 6)
+    ),
+    linear-gradient(to bottom, var(--rg-sky-top) 0, var(--rg-sky-top) 235px, var(--rg-sky-mid) 74%, var(--rg-sky-low) 100%);
+}
+/* peaks and foothills repeat across the width; the city is one image, centred */
+.post-header::after {
+  z-index: -1;
+  bottom: 0;
+  height: var(--rg-h);
+  background-image: var(--rg-city), var(--rg-mid), var(--rg-far);
+  background-repeat: no-repeat, repeat-x, repeat-x;
+  background-size:
+    auto 100%,
+    auto 100%,
+    auto 100%;
+  background-position:
+    50% 100%,
+    8% 100%,
+    62% 100%;
+}
+.post-title {
+  font-weight: 600;
+  font-size: 2.9rem;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+  color: var(--global-text-color);
+}
+.post-title .font-weight-bold {
+  font-weight: 600;
+}
+.post-title .font-weight-bold + * {
   font-weight: 400;
 }
-
-// Profile photo: smaller, with rounded corners, and centered on phones.
-.profile {
-  max-width: 170px;
-
-  img {
-    border-radius: 8px;
-    // Reserve the photo's space before it loads so the page does not jump; photos are shown cropped to 4:5.
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-}
-
-// Subtitle under the name: slightly larger and heavier than the body text, with room before the intro.
 .post-header .desc {
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 400;
-  margin-bottom: 1.5rem;
-  text-wrap: balance; // avoid a one-word last line on phones
-}
-
-// About page: "selected publications" sits closer to its list than to the intro above it.
-.post article > h2 {
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-}
-
-// Publication list: stronger titles, the owner's name in medium weight instead of underlined,
-// more space between entries, readable link buttons, and a left-aligned year heading.
-.publications ol.bibliography li {
-  margin-bottom: 1.5rem;
-
-  .title {
-    font-weight: 500;
-  }
-
-  .author > em {
-    border-bottom: none;
-    font-weight: 500;
-  }
-
-  .links a.btn {
-    color: var(--global-theme-color);
-    border-color: var(--global-text-color-light);
-    border-radius: 4px;
-    font-size: 0.8rem;
-    padding: 0.3rem 0.9rem;
-  }
-}
-
-.publications h2.bibliography {
   color: var(--global-text-color-light);
-  text-align: left;
-  border-top: none;
-  margin-top: 0;
-  padding-top: 0;
-  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+  margin-bottom: 0;
+  max-width: 34rem;
+  text-wrap: balance;
+}
+.post-description {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--global-text-color-light);
 }
 
-// Contact icons: left-aligned with the rest of the page and about heading size, not a large centered icon.
+/* ---------- profile photo: a circle that overlaps the bottom of the scene ---------- */
+.profile {
+  position: relative;
+  z-index: 2;
+  max-width: 210px;
+  width: 38%;
+}
+.profile.float-right {
+  margin-left: 2rem;
+  margin-top: calc(var(--rg-h) * -0.62);
+  margin-bottom: 0.8rem;
+}
+.profile img {
+  aspect-ratio: 1 / 1; /* reserves the space before the photo loads */
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: 50%;
+  border: 5px solid var(--rg-ring);
+  box-shadow:
+    0 0 0 1.5px var(--rg-accent),
+    0 14px 32px -12px var(--rg-shadow) !important;
+  background: var(--rg-ring);
+}
+
+/* ---------- body copy and headings ---------- */
+article {
+  padding-top: 0.8rem;
+}
+article p {
+  color: var(--global-text-color);
+  max-width: 40rem;
+}
+.post article > h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin-top: 3rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.6rem;
+  position: relative;
+}
+.post article > h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.4rem;
+  height: 2px;
+  background: var(--rg-accent);
+}
+.post article > h2 a {
+  color: inherit !important;
+}
+
+/* ---------- publication list ---------- */
+.publications {
+  margin-top: 0;
+}
+.publications h2.bibliography {
+  text-align: left;
+  color: var(--global-text-color-light);
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0.5rem;
+  letter-spacing: 0.04em;
+}
+.publications ol.bibliography li {
+  margin-bottom: 0;
+}
+.publications ol.bibliography li .row {
+  margin: 0;
+}
+.publications ol.bibliography li .row > div {
+  padding: 0.35rem 0 0.35rem 1.2rem;
+  margin-bottom: 1.1rem;
+  border-left: 2px solid var(--global-divider-color);
+  max-width: 100%;
+  flex: 0 0 100%;
+}
+.publications ol.bibliography li:hover .row > div {
+  border-left-color: var(--rg-accent);
+}
+.publications ol.bibliography li .title {
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--global-text-color);
+}
+.publications ol.bibliography li .author {
+  color: var(--global-text-color);
+  font-size: 0.95rem;
+  margin-top: 0.2rem;
+}
+.publications ol.bibliography li .author > em {
+  border-bottom: 2px solid var(--rg-accent);
+  font-style: normal;
+  font-weight: 500;
+}
+.publications ol.bibliography li .periodical {
+  color: var(--global-text-color-light);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.publications ol.bibliography li .links {
+  margin-top: 0.45rem;
+}
+.publications ol.bibliography li .links a.btn {
+  font-family: var(--rg-font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--global-theme-color);
+  border: 1px solid var(--global-theme-color);
+  border-radius: 999px;
+  padding: 0.15rem 0.95rem;
+}
+.publications ol.bibliography li .links a.btn:hover {
+  color: var(--global-bg-color);
+  background-color: var(--global-theme-color);
+  border-color: var(--global-theme-color);
+}
+
+/* ---------- contact icons and footer ---------- */
 .social {
   text-align: left;
-  margin-top: 1.5rem;
-
-  .contact-icons {
-    font-size: 1.6rem;
-
-    a {
-      margin-right: 1rem;
-    }
-  }
+  margin-top: 2.5rem;
 }
-
-// Footer: keep link names such as "al-folio" from breaking at the hyphen.
-footer a {
+.social .contact-icons a {
+  color: var(--global-theme-color);
+  font-size: 1.5rem;
+  margin-right: 1rem;
+}
+.social .contact-icons a:hover {
+  color: var(--global-hover-color);
+}
+footer.sticky-bottom {
+  border-top: 1px solid var(--global-divider-color);
+  font-size: 0.85rem;
+  background: transparent;
+}
+footer.sticky-bottom .container {
+  color: var(--global-footer-text-color);
+}
+footer.sticky-bottom a {
+  color: var(--global-footer-link-color);
   white-space: nowrap;
+  /* underlined, because colour alone does not set these links apart from the footer text */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+footer.sticky-bottom a:hover {
+  color: var(--global-hover-color);
 }
 
-@media (max-width: 575.98px) {
-  .profile.float-right,
-  .profile.float-left {
-    float: none !important;
-    max-width: 140px;
-    margin: 0 auto 1.5rem;
+/* ---------- subtle hover transitions (only for people who have not asked for reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  #light-toggle,
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link,
+  .publications ol.bibliography li .row > div,
+  .publications ol.bibliography li .links a.btn {
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
   }
+}
 
-  // Slightly wider side margins on phones.
+/* ---------- phone ---------- */
+@media (max-width: 575.98px) {
+  body {
+    font-size: 1rem;
+  }
   .container {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
+  }
+  .post-header:has(.desc) {
+    --rg-h: 150px;
+    --rg-sun-r: 17px;
+  }
+  .post-header {
+    padding-top: 1.2rem;
+  }
+  .post-title {
+    font-size: 2.3rem;
+  }
+  .post-header .desc {
+    font-size: 1.02rem;
+  }
+  .profile,
+  .profile.float-right {
+    float: none !important;
+    width: 150px;
+    max-width: 150px;
+    margin: calc(var(--rg-h) * -0.62) auto 1.4rem;
+  }
+  .publications ol.bibliography li .row > div {
+    padding-left: 0.9rem;
   }
 }
