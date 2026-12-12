@@ -72,6 +72,7 @@ html {
 body {
   font-family: var(--rg-font);
   font-size: 1.04rem;
+  font-weight: 400; /* the theme's base is 300, but only 400 to 600 are loaded */
   line-height: 1.7;
   letter-spacing: 0.002em;
   overflow-x: hidden;
@@ -146,9 +147,16 @@ article a:not(.btn):not(h2 a):hover {
 /* ---------- the scene under the header: sky, snowy peaks, foothills, city ---------- */
 .post-header {
   position: relative;
-  padding-top: 1.6rem;
+  padding-top: 1rem;
   padding-bottom: calc(var(--rg-h) + 0.6rem);
   margin-bottom: 0;
+}
+/* from 1000px up the sky above the peaks is trimmed: the scene reaches 1rem up into the text's space.
+   Any narrower and the moon would crowd the end of the subtitle. */
+@media (min-width: 1000px) {
+  .post:has(.post-header .desc) .post-header {
+    padding-bottom: calc(var(--rg-h) - 1rem);
+  }
 }
 /* set on .post, not on the header, so the photo below follows the same scene height */
 .post:has(.post-header .desc) {
@@ -336,7 +344,7 @@ article p {
   font-size: 1.3rem;
   font-weight: 600;
   letter-spacing: -0.005em;
-  margin-top: 3rem;
+  margin-top: 2.5rem;
   margin-bottom: 1.2rem;
   padding-bottom: 0.6rem;
   position: relative;
@@ -377,7 +385,7 @@ article p {
 }
 .publications ol.bibliography li .row > div {
   padding: 0.35rem 0 0.35rem 1.2rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.9rem;
   border-left: 2px solid var(--global-divider-color);
   max-width: 100%;
   flex: 0 0 100%;
@@ -394,6 +402,7 @@ article p {
 .publications ol.bibliography li .author {
   color: var(--global-text-color);
   font-size: 0.95rem;
+  line-height: 1.55; /* the same leading as the title above it */
   margin-top: 0.2rem;
 }
 .publications ol.bibliography li .author > em {
@@ -405,6 +414,10 @@ article p {
   color: var(--global-text-color-light);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+/* the theme makes the italic part brighter than the year after it: one colour for the whole line */
+.publications ol.bibliography li .periodical em {
+  color: inherit;
 }
 .publications ol.bibliography li .links {
   margin-top: 0.45rem;
@@ -521,9 +534,15 @@ footer.sticky-bottom a:hover {
     padding-right: 0.5rem;
   }
 }
-/* the theme hides the closed menu with `.collapse { display: none !important }` inside its CSS layer "components";
-   an !important rule outside a layer cannot beat that, so this one sits in the same layer */
+/* the theme sets some rules with !important inside its CSS layer "components" (the closed menu's `display: none`,
+   `.mt-5`'s margin); an !important rule outside a layer cannot beat those, so these sit in the same layer */
 @layer components {
+  .container.mt-5[role="main"] {
+    margin-top: 1.25rem !important; /* was 3rem: less air above the name */
+  }
+  footer.sticky-bottom.mt-5 {
+    margin-top: 2.5rem !important; /* was 3rem: the same gap as above a section heading */
+  }
   @media (max-width: 575.98px) {
     .navbar .navbar-collapse-main {
       display: flex !important;
