@@ -1,14 +1,10 @@
-// Site copy of al_folio_core 1.0.15 assets/js/theme.js. Changed here: default is "dark" and there is no "system" setting.
+// Site copy of al_folio_core 1.0.15 assets/js/theme.js. Changed here: the toggle switches between light and dark (the opposite of what is showing); "system" is only the starting point.
 // Has to be in the head tag, otherwise a flicker effect will occur.
 
-// Toggle between the dark and light theme settings.
+// Switch to the opposite of what the page shows now. "system" is only the starting point: the page follows the
+// OS until the first click, and after that the setting is "light" or "dark".
 let toggleThemeSetting = () => {
-  let themeSetting = determineThemeSetting();
-  if (themeSetting == "dark") {
-    setThemeSetting("light");
-  } else {
-    setThemeSetting("dark");
-  }
+  setThemeSetting(determineComputedTheme() == "dark" ? "light" : "dark");
 };
 
 // Change the theme setting and apply the theme.
@@ -259,19 +255,30 @@ let transTheme = () => {
   }, THEME_TRANSITION_CLEANUP_MS);
 };
 
-// Determine the expected state of the theme toggle, which can be "dark" or "light".
-// Default is "dark"; anything else stored (including "system" from the template's old default) also gives "dark".
+// Determine the expected state of the theme toggle, which can be "dark", "light", or
+// "system". Default is "system".
 let determineThemeSetting = () => {
   let themeSetting = localStorage.getItem("theme");
-  if (themeSetting != "dark" && themeSetting != "light") {
-    themeSetting = "dark";
+  if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
+    themeSetting = "system";
   }
   return themeSetting;
 };
 
-// Determine the computed theme, which can be "dark" or "light" (the system preference is not used).
+// Determine the computed theme, which can be "dark" or "light". If the theme setting is
+// "system", the computed theme is determined based on the user's system preference.
 let determineComputedTheme = () => {
-  return determineThemeSetting();
+  let themeSetting = determineThemeSetting();
+  if (themeSetting == "system") {
+    const userPref = window.matchMedia;
+    if (userPref && userPref("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    } else {
+      return "light";
+    }
+  } else {
+    return themeSetting;
+  }
 };
 
 let initTheme = () => {
@@ -286,6 +293,11 @@ let initTheme = () => {
     mode_toggle.addEventListener("click", function () {
       toggleThemeSetting();
     });
+  });
+
+  // Add event listener to the system theme preference change.
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+    applyTheme();
   });
 };
 

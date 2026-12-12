@@ -140,6 +140,19 @@ article a:not(.btn):not(h2 a):hover {
 #light-toggle {
   color: var(--global-text-color);
 }
+/* the theme switch is just the moon or the sun, the one for how the page looks now (never the theme's "system" icon);
+   the theme sets these by the stored setting, so they need !important */
+html #light-toggle-system {
+  display: none !important;
+}
+html[data-theme="dark"] #light-toggle-dark,
+html[data-theme="light"] #light-toggle-light {
+  display: inline-block !important;
+}
+html[data-theme="dark"] #light-toggle-light,
+html[data-theme="light"] #light-toggle-dark {
+  display: none !important;
+}
 .navbar-toggler .icon-bar {
   background-color: var(--global-text-color);
 }
