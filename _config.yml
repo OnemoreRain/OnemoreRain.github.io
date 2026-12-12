@@ -3,12 +3,12 @@
 # -----------------------------------------------------------------------------
 
 title: blank # the website title (if blank, full name will be used instead)
-first_name: XinYu
+first_name: Xinyu
 middle_name:
 last_name: Sun
 contact_note:
 description: >- # ">-" joins the lines and drops the final newline (a trailing newline breaks the Schema.org JSON)
-  XinYu Sun, PhD student in the Kahlert School of Computing at the University of Utah, working on trustworthy AI: the security, robustness, and privacy of frontier models and agentic systems.
+  Xinyu Sun, PhD student in the Kahlert School of Computing at the University of Utah, working on trustworthy AI: the security, robustness, and privacy of frontier models and agentic systems.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
@@ -318,6 +318,10 @@ plugins:
 defaults:
   - scope:
       path: "assets"
+    values:
+      sitemap: false
+  - scope:
+      path: "cv.pdf" # reachable by its link only: not shown on any page, not in the sitemap
     values:
       sitemap: false
 
