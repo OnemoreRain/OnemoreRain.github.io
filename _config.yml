@@ -561,7 +561,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" # the site font (see _sass/_custom.scss)
+      fonts: "/assets/css/figtree.css" # the site font, Figtree: served from this site (assets/fonts/), not from Google Fonts; see _sass/_custom.scss
   highlightjs:
     integrity:
       css:
