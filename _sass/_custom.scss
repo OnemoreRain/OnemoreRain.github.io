@@ -478,4 +478,37 @@ footer.sticky-bottom a:hover {
   .publications ol.bibliography li .row > div {
     padding-left: 0.9rem;
   }
+  /* nav bar: its container already has the page's side padding, so drop the bar's own and the name lines up with the text */
+  .navbar {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  /* the menu is only "about" and the theme switch: show them in the bar, no menu button */
+  .navbar .navbar-toggler-main {
+    display: none;
+  }
+  .navbar .navbar-collapse-main {
+    flex-basis: auto;
+    width: auto;
+  }
+  .navbar .navbar-menu-list {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    margin-left: auto;
+  }
+  .navbar .navbar-menu-list .nav-link {
+    padding-top: 0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+/* the theme hides the closed menu with `.collapse { display: none !important }` inside its CSS layer "components";
+   an !important rule outside a layer cannot beat that, so this one sits in the same layer */
+@layer components {
+  @media (max-width: 575.98px) {
+    .navbar .navbar-collapse-main {
+      display: flex !important;
+    }
+  }
 }

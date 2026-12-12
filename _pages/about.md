@@ -38,6 +38,6 @@ Outside the lab, I am an advanced snowboarder and motorcycle racer.
 
 <div class="publications">
 
-{% bibliography --group_by none --query @*[selected=true]* %}
+{% bibliography --group_by none %}
 
 </div>
