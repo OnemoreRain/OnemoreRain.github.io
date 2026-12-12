@@ -78,7 +78,9 @@ body {
   overflow-x: hidden;
 }
 .container {
-  max-width: 880px;
+  max-width: 720px; /* one centred column at every width: the phone layout, scaled up */
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
 }
 h1,
 h2,
@@ -106,6 +108,9 @@ article a:not(.btn):not(h2 a):hover {
   backdrop-filter: blur(10px);
   opacity: 1;
   border-bottom: 1px solid transparent;
+  /* its container already has the page's side padding: without this the name sits 16px right of the text */
+  padding-left: 0;
+  padding-right: 0;
 }
 .navbar.navbar-light .navbar-nav .nav-item .nav-link {
   font-size: 0.95rem;
@@ -146,9 +151,10 @@ article a:not(.btn):not(h2 a):hover {
   padding-bottom: calc(var(--rg-h) + 0.6rem);
   margin-bottom: 0;
 }
-.post-header:has(.desc) {
-  --rg-h: 210px;
-  --rg-sun-r: 24px;
+/* set on .post, not on the header, so the photo below follows the same scene height */
+.post:has(.post-header .desc) {
+  --rg-h: clamp(210px, 21vw, 300px);
+  --rg-sun-r: clamp(24px, 2.3vw, 32px);
 }
 .post-header::before,
 .post-header::after {
@@ -219,16 +225,19 @@ article a:not(.btn):not(h2 a):hover {
 }
 
 /* ---------- profile photo: a circle that overlaps the bottom of the scene ---------- */
-.profile {
+.profile,
+.profile.float-right {
   position: relative;
   z-index: 2;
-  max-width: 210px;
-  width: 38%;
+  float: none !important;
+  width: 100%;
+  max-width: none;
+  /* pulled up so the photo's top edge sits at the roof of the tallest tower, whatever the scene height */
+  margin: calc(var(--rg-h) * -0.3968) 0 2rem;
 }
-.profile.float-right {
-  margin-left: 2rem;
-  margin-top: calc(var(--rg-h) * -0.62);
-  margin-bottom: 0.8rem;
+.profile figure {
+  width: 200px;
+  margin: 0 auto;
 }
 .profile img {
   aspect-ratio: 1 / 1; /* reserves the space before the photo loads */
@@ -248,11 +257,13 @@ article a:not(.btn):not(h2 a):hover {
   text-align: center;
 }
 .profile .more-info ul {
-  display: inline-block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1.2rem;
   list-style: none;
   margin: 0;
   padding: 0;
-  text-align: left;
 }
 .profile .more-info li {
   font-size: 0.95rem;
@@ -440,11 +451,7 @@ footer.sticky-bottom a:hover {
   body {
     font-size: 1rem;
   }
-  .container {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-  .post-header:has(.desc) {
+  .post:has(.post-header .desc) {
     --rg-h: 150px;
     --rg-sun-r: 17px;
   }
@@ -459,29 +466,13 @@ footer.sticky-bottom a:hover {
   }
   .profile,
   .profile.float-right {
-    float: none !important;
-    width: 100%;
-    max-width: none;
-    margin: calc(var(--rg-h) * -0.62) 0 1.4rem;
+    margin-bottom: 1.4rem;
   }
   .profile figure {
     width: 150px;
-    margin: 0 auto;
-  }
-  /* the four profile details wrap into one or two centred rows */
-  .profile .more-info ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    column-gap: 1.2rem;
   }
   .publications ol.bibliography li .row > div {
     padding-left: 0.9rem;
-  }
-  /* nav bar: its container already has the page's side padding, so drop the bar's own and the name lines up with the text */
-  .navbar {
-    padding-left: 0;
-    padding-right: 0;
   }
   /* the menu is only "about" and the theme switch: show them in the bar, no menu button */
   .navbar .navbar-toggler-main {
