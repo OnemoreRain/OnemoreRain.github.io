@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Site style: "Salt Lake ridgeline". Loaded last by assets/css/main.scss.
  * A dawn sky over the snow-capped Wasatch, the foothills and downtown Salt Lake City
- * (with the Capitol dome); at night the sun becomes the moon and city windows light up.
+ * (with the Capitol dome); at night the sun gives way to a thin crescent moon and city windows light up.
  * The scene images are generated SVGs in _sass/_scene.scss (bin/gen_slc_scene.py).
  ******************************************************************************/
 @use "scene";
@@ -55,8 +55,7 @@ html[data-theme="dark"] {
   --rg-sky-top: #0f1522;
   --rg-sky-mid: #172238;
   --rg-sky-low: #574462;
-  --rg-sun: #ece6d8; /* the moon */
-  --rg-sun-glow: rgba(236, 230, 216, 0.16);
+  --rg-sun-glow: rgba(236, 230, 216, 0.09); /* the moon's halo; the moon itself is the crescent in .post-header::before */
   --rg-nav: rgba(15, 21, 34, 0.8);
   --rg-ring: #0f1522;
   --rg-shadow: rgba(0, 0, 0, 0.5);
@@ -155,6 +154,9 @@ article a:not(.btn):not(h2 a):hover {
 .post:has(.post-header .desc) {
   --rg-h: clamp(210px, 21vw, 300px);
   --rg-sun-r: clamp(24px, 2.3vw, 32px);
+  /* sun / moon: 62% across plus 0.4775 scene heights is just right of the big peak's summit (the peaks are laid out at 62%, below), as on the phone */
+  --rg-sun-p: 0.62;
+  --rg-sun-dx: calc(var(--rg-h) * 0.4775);
 }
 .post-header::before,
 .post-header::after {
@@ -166,18 +168,41 @@ article a:not(.btn):not(h2 a):hover {
   pointer-events: none;
 }
 /* sky: page colour at the top (the nav bar melts in), warming toward the horizon */
+$rg-sky: linear-gradient(to bottom, var(--rg-sky-top) 0, var(--rg-sky-top) 235px, var(--rg-sky-mid) 74%, var(--rg-sky-low) 100%);
 .post-header::before {
   z-index: -2;
   top: -240px;
   bottom: 0;
   background:
     radial-gradient(
-      circle at 80% calc(100% - var(--rg-h) * 0.8),
+      circle at calc(var(--rg-sun-p, 0.8) * 100% + var(--rg-sun-dx, 0px)) calc(100% - var(--rg-h) * 0.8),
       var(--rg-sun) 0 var(--rg-sun-r),
       var(--rg-sun-glow) calc(var(--rg-sun-r) + 1px),
       transparent calc(var(--rg-sun-r) * 6)
     ),
-    linear-gradient(to bottom, var(--rg-sky-top) 0, var(--rg-sky-top) 235px, var(--rg-sky-mid) 74%, var(--rg-sky-low) 100%);
+    $rg-sky;
+}
+/* night: a thin crescent moon (lit on the right, like the snow on the peaks) and a faint halo instead of the sun's disc.
+   Same spot as the sun: the image is centred on the point the sun's gradient is centred on. */
+html[data-theme="dark"] .post-header::before {
+  --w: calc(var(--rg-sun-r) * 2.4);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ece6d8' transform='rotate(-35 50 50)' d='M36.57 6A46 46 0 1 1 36.57 94A44 44 0 0 0 36.57 6Z'/%3E%3C/svg%3E"),
+    radial-gradient(
+      circle at calc(var(--rg-sun-p, 0.8) * 100% + var(--rg-sun-dx, 0px)) calc(100% - var(--rg-h) * 0.8),
+      var(--rg-sun-glow),
+      transparent calc(var(--rg-sun-r) * 5)
+    ),
+    $rg-sky;
+  background-repeat: no-repeat;
+  background-size:
+    var(--w) var(--w),
+    auto,
+    auto;
+  background-position:
+    calc(var(--rg-sun-p, 0.8) * 100% + var(--rg-sun-dx, 0px) + (var(--rg-sun-p, 0.8) - 0.5) * var(--w)) calc(100% + var(--w) / 2 - var(--rg-h) * 0.8),
+    0 0,
+    0 0;
 }
 /* peaks and foothills repeat across the width; the city is one image, centred */
 .post-header::after {
@@ -454,6 +479,8 @@ footer.sticky-bottom a:hover {
   .post:has(.post-header .desc) {
     --rg-h: 150px;
     --rg-sun-r: 17px;
+    --rg-sun-p: 0.8;
+    --rg-sun-dx: 0px;
   }
   .post-header {
     padding-top: 1.2rem;
