@@ -6,8 +6,9 @@ subtitle: PhD student, Kahlert School of Computing, University of Utah
 
 profile:
   align: right
-  image: prof_pic.jpg # placeholder; replace assets/img/prof_pic.jpg with your photo (same file name)
+  image: prof_pic.jpg # assets/img/prof_pic.jpg: a square crop with the head at 72% of the circle; replace the file, keep the name
   image_circular: false # crops the image to make it circular
+  image_alt: Portrait of Xinyu Sun # read by screen readers
   more_info: >
     <ul>
     <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Salt Lake City, UT</li>
