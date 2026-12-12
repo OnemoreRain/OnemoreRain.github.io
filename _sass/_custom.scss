@@ -232,8 +232,8 @@ article a:not(.btn):not(h2 a):hover {
   float: none !important;
   width: 100%;
   max-width: none;
-  /* pulled up in step with the scene height, so the photo sits against the skyline at any size (10px lower than on the phone) */
-  margin: calc(var(--rg-h) * -0.3968 + 10px) 0 2rem;
+  /* pulled up in step with the scene height, so the photo sits against the skyline at any size (30px lower than on the phone) */
+  margin: calc(var(--rg-h) * -0.3968 + 30px) 0 2rem;
 }
 .profile figure {
   width: 200px;
